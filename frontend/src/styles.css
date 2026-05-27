@@ -1,0 +1,614 @@
+:root {
+  --ink: #152235;
+  --muted: #2f425c;
+  --line: rgba(21, 34, 53, 0.16);
+  --blue: #245f95;
+  --green: #1f7a63;
+  --red: #b84a3f;
+  --shadow: 0 30px 96px rgba(6, 12, 24, 0.38);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #241613;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: url("/assets/background.jpg") center top / 92% auto no-repeat;
+  background-color: #241613;
+  filter: saturate(1.14) contrast(1.05) brightness(0.84);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.22), transparent 32%),
+    radial-gradient(circle at 82% 18%, rgba(54, 93, 131, 0.22), transparent 34%),
+    linear-gradient(115deg, rgba(255, 255, 255, 0.1), rgba(36, 95, 149, 0.06) 48%, rgba(141, 63, 55, 0.12));
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.file-input {
+  display: none;
+}
+
+.app-shell {
+  height: 82svh;
+  min-height: 680px;
+  width: clamp(1180px, 70vw, 1680px);
+  display: grid;
+  grid-template-columns: 320px minmax(540px, 1fr) 320px;
+  margin: 9svh auto 0;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 22px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px) saturate(1.42);
+}
+
+.rail,
+.main,
+.side {
+  overflow: auto;
+}
+
+.rail {
+  border-right: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.12);
+  padding: 24px 18px;
+  backdrop-filter: blur(22px) saturate(1.46);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.mark {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--ink);
+  background:
+    linear-gradient(135deg, transparent 45%, rgba(255, 255, 255, 0.88) 46%, rgba(255, 255, 255, 0.88) 54%, transparent 55%),
+    linear-gradient(135deg, var(--blue), var(--green));
+}
+
+.login-screen {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+}
+
+.login-panel {
+  width: min(440px, calc(100vw - 40px));
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 22px;
+  padding: 34px;
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(22px) saturate(1.42);
+}
+
+.login-brand {
+  margin-bottom: 30px;
+}
+
+.login-form {
+  display: grid;
+  gap: 14px;
+}
+
+.login-form input {
+  height: 46px;
+  font-size: 16px;
+}
+
+.login-submit {
+  height: 46px;
+  width: 100%;
+}
+
+.login-hint,
+.login-error {
+  margin: -4px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.login-hint {
+  color: var(--muted);
+}
+
+.login-error {
+  color: var(--red);
+}
+
+.notice,
+.empty-state {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.6;
+  padding: 10px 12px;
+  backdrop-filter: blur(14px);
+}
+
+.notice {
+  margin-bottom: 12px;
+}
+
+.notice.subtle {
+  color: var(--muted);
+}
+
+.filter-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(36, 95, 149, 0.28);
+  border-radius: 6px;
+  background: rgba(36, 95, 149, 0.1);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.6;
+  padding: 10px 12px;
+  backdrop-filter: blur(14px);
+}
+
+.small-button {
+  min-height: 30px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+.table-empty {
+  margin-top: 12px;
+}
+
+.brand strong {
+  display: block;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.brand span,
+.rail-heading,
+.subject-title,
+.book small,
+.crumb,
+.hint,
+label,
+.row.header,
+.stat span,
+.wrong-line span,
+.timeline-item time {
+  color: var(--muted);
+  font-weight: 750;
+}
+
+.rail-section {
+  margin-top: 26px;
+}
+
+.rail-heading,
+.subject-title,
+.book {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rail-heading {
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+.icon-button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(18px);
+  color: var(--ink);
+}
+
+.subject {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.section-list {
+  display: grid;
+  gap: 7px;
+}
+
+.subject-title {
+  padding: 8px 9px;
+  font-size: 13px;
+}
+
+.book {
+  min-height: 38px;
+  width: 100%;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--ink);
+  background: transparent;
+  text-align: left;
+  font-weight: 750;
+}
+
+.book.active {
+  border-color: rgba(36, 95, 149, 0.32);
+  background: rgba(36, 95, 149, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.52);
+}
+
+.section-link {
+  min-height: 42px;
+}
+
+.section-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.main {
+  padding: 26px 28px 34px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.topbar,
+.section-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.topbar {
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.crumb {
+  font-size: 13px;
+}
+
+h1 {
+  margin: 6px 0 0;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: clamp(34px, 3.2vw, 50px);
+  line-height: 1.05;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.primary,
+.secondary {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(21, 34, 53, 0.16);
+}
+
+.primary {
+  background: linear-gradient(135deg, var(--blue), #163a5f);
+  color: #fff;
+}
+
+.secondary {
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--ink);
+  backdrop-filter: blur(16px);
+}
+
+.section {
+  border-top: 1px solid rgba(21, 34, 53, 0.2);
+  padding-top: 16px;
+  margin-top: 18px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.hint {
+  max-width: 460px;
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 150px;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 16px;
+}
+
+.entry-grid {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.choice-grid {
+  grid-template-columns: 160px minmax(0, 1fr) 130px;
+  align-items: end;
+}
+
+.written-grid {
+  grid-template-columns: 160px 130px;
+  align-items: end;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+
+input,
+select {
+  width: 100%;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0 10px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(16px);
+  color: var(--ink);
+  outline: none;
+}
+
+.type-switch {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid rgba(21, 34, 53, 0.18);
+  border-radius: 7px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.type-switch button {
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 0 15px;
+}
+
+.type-switch .active {
+  background: var(--green);
+  color: #fff;
+}
+
+.preview-table {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 82px 1fr 118px 78px;
+  min-height: 45px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+.row.header {
+  min-height: 36px;
+  font-size: 12px;
+}
+
+.cell {
+  padding: 0 10px;
+  min-width: 0;
+}
+
+.status,
+.chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.status {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 12px;
+}
+
+.status.correct {
+  background: rgba(31, 122, 99, 0.12);
+  color: var(--green);
+}
+
+.status.wrong {
+  background: rgba(184, 74, 63, 0.12);
+  color: var(--red);
+}
+
+.status.unattempted {
+  background: rgba(241, 246, 251, 0.5);
+}
+
+.side {
+  border-left: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.12);
+  padding: 24px 18px;
+  backdrop-filter: blur(22px) saturate(1.46);
+}
+
+.side-block {
+  border-top: 1px solid rgba(21, 34, 53, 0.2);
+  padding-top: 14px;
+  margin-top: 24px;
+}
+
+.side-block:first-child {
+  margin-top: 0;
+}
+
+.stat-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(132px, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.stat {
+  min-height: 78px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(16px);
+}
+
+.stat span {
+  display: block;
+  font-size: 12px;
+}
+
+.stat b {
+  display: block;
+  margin-top: 10px;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 29px;
+  line-height: 1;
+}
+
+.bad-number {
+  color: var(--red);
+}
+
+.wrong-line {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.timeline {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.timeline-item {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.export-preview {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(18px);
+  padding: 16px;
+  box-shadow: 0 18px 48px rgba(10, 22, 38, 0.16);
+}
+
+.export-preview h3 {
+  margin: 0 0 10px;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 22px;
+}
+
+.export-preview p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  font-weight: 650;
+}
+
+@media (max-width: 1260px) {
+  .app-shell {
+    width: calc(100vw - 32px);
+    grid-template-columns: 260px minmax(500px, 1fr) 300px;
+  }
+}
