@@ -70,9 +70,43 @@ def create_subject(payload: NamePayload) -> dict[str, Any]:
     return repository.create_subject(payload.name).__dict__
 
 
+@app.put("/api/subjects/{subject_id}")
+def update_subject(subject_id: int, payload: NamePayload) -> dict[str, Any]:
+    try:
+        return repository.update_subject(subject_id, payload.name).__dict__
+    except ValueError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+
+
+@app.delete("/api/subjects/{subject_id}")
+def delete_subject(subject_id: int) -> dict[str, str]:
+    try:
+        repository.archive_subject(subject_id)
+    except ValueError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    return {"status": "ok"}
+
+
 @app.post("/api/subjects/{subject_id}/workbooks")
 def create_workbook(subject_id: int, payload: NamePayload) -> dict[str, Any]:
     return repository.create_workbook(subject_id, payload.name).__dict__
+
+
+@app.put("/api/workbooks/{workbook_id}")
+def update_workbook(workbook_id: int, payload: NamePayload) -> dict[str, Any]:
+    try:
+        return repository.update_workbook(workbook_id, payload.name).__dict__
+    except ValueError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+
+
+@app.delete("/api/workbooks/{workbook_id}")
+def delete_workbook(workbook_id: int) -> dict[str, str]:
+    try:
+        repository.archive_workbook(workbook_id)
+    except ValueError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    return {"status": "ok"}
 
 
 @app.post("/api/sections")

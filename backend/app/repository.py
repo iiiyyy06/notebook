@@ -110,6 +110,33 @@ class StudyRepository:
             cursor = connection.execute("insert into subjects (name) values (?)", (name,))
             return Entity(id=cursor.lastrowid, name=name)
 
+    def update_subject(self, subject_id: int, name: str) -> Entity:
+        with self._connect() as connection:
+            cursor = connection.execute(
+                """
+                update subjects
+                set name = ?, updated_at = current_timestamp
+                where id = ? and archived = 0
+                """,
+                (name, subject_id),
+            )
+            if cursor.rowcount == 0:
+                raise ValueError(f"Subject not found: {subject_id}")
+            return Entity(id=subject_id, name=name)
+
+    def archive_subject(self, subject_id: int) -> None:
+        with self._connect() as connection:
+            cursor = connection.execute(
+                """
+                update subjects
+                set archived = 1, updated_at = current_timestamp
+                where id = ? and archived = 0
+                """,
+                (subject_id,),
+            )
+            if cursor.rowcount == 0:
+                raise ValueError(f"Subject not found: {subject_id}")
+
     def create_workbook(self, subject_id: int, name: str) -> Entity:
         with self._connect() as connection:
             cursor = connection.execute(
@@ -117,6 +144,33 @@ class StudyRepository:
                 (subject_id, name),
             )
             return Entity(id=cursor.lastrowid, name=name)
+
+    def update_workbook(self, workbook_id: int, name: str) -> Entity:
+        with self._connect() as connection:
+            cursor = connection.execute(
+                """
+                update workbooks
+                set name = ?, updated_at = current_timestamp
+                where id = ? and archived = 0
+                """,
+                (name, workbook_id),
+            )
+            if cursor.rowcount == 0:
+                raise ValueError(f"Workbook not found: {workbook_id}")
+            return Entity(id=workbook_id, name=name)
+
+    def archive_workbook(self, workbook_id: int) -> None:
+        with self._connect() as connection:
+            cursor = connection.execute(
+                """
+                update workbooks
+                set archived = 1, updated_at = current_timestamp
+                where id = ? and archived = 0
+                """,
+                (workbook_id,),
+            )
+            if cursor.rowcount == 0:
+                raise ValueError(f"Workbook not found: {workbook_id}")
 
     def create_section(self, workbook_id: int, chapter_code: str, start_page: str) -> Section:
         with self._connect() as connection:
@@ -183,7 +237,7 @@ class StudyRepository:
                 select workbooks.id, workbooks.name, subjects.id as subject_id, subjects.name as subject_name
                 from workbooks
                 join subjects on subjects.id = workbooks.subject_id
-                where workbooks.id = ?
+                where workbooks.id = ? and workbooks.archived = 0 and subjects.archived = 0
                 """,
                 (workbook_id,),
             ).fetchone()

@@ -118,6 +118,27 @@ class StudyRepositoryTest(unittest.TestCase):
         self.assertEqual(question["attempts"], ["wrong", "correct"])
         self.assertTrue(question["ever_wrong"])
 
+    def test_updates_and_archives_subjects_and_workbooks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repository = StudyRepository(Path(tmp) / "study.sqlite")
+            repository.initialize()
+
+            subject = repository.create_subject("数学")
+            workbook = repository.create_workbook(subject.id, "1000a")
+            repository.update_subject(subject.id, "408")
+            repository.update_workbook(workbook.id, "数据结构")
+
+            renamed = repository.list_subjects()
+            repository.archive_workbook(workbook.id)
+            after_workbook_archive = repository.list_subjects()
+            repository.archive_subject(subject.id)
+            after_subject_archive = repository.list_subjects()
+
+        self.assertEqual(renamed[0]["name"], "408")
+        self.assertEqual(renamed[0]["workbooks"][0]["name"], "数据结构")
+        self.assertEqual(after_workbook_archive[0]["workbooks"], [])
+        self.assertEqual(after_subject_archive, [])
+
 
 if __name__ == "__main__":
     unittest.main()

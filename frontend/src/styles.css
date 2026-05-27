@@ -252,6 +252,24 @@ label,
   color: var(--ink);
 }
 
+.mini-action {
+  min-width: 28px;
+  height: 26px;
+  border: 1px solid rgba(21, 34, 53, 0.14);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 750;
+  backdrop-filter: blur(14px);
+}
+
+.mini-action:hover,
+.icon-button:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.24);
+}
+
 .subject {
   display: grid;
   gap: 7px;
@@ -268,6 +286,19 @@ label,
   font-size: 13px;
 }
 
+.subject-title > span {
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 850;
+}
+
+.subject-actions,
+.book-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .book {
   min-height: 38px;
   width: 100%;
@@ -278,6 +309,26 @@ label,
   background: transparent;
   text-align: left;
   font-weight: 750;
+}
+
+.workbook-link {
+  min-height: 34px;
+  padding-left: 18px;
+  font-size: 13px;
+  font-weight: 650;
+  gap: 8px;
+}
+
+.workbook-link .book-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workbook-link small {
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .book.active {
@@ -416,6 +467,7 @@ select {
 .type-switch {
   display: inline-grid;
   grid-template-columns: 1fr 1fr;
+  min-width: 168px;
   border: 1px solid rgba(21, 34, 53, 0.18);
   border-radius: 7px;
   overflow: hidden;
@@ -427,7 +479,10 @@ select {
   border: 0;
   background: transparent;
   color: var(--ink);
-  padding: 0 15px;
+  padding: 0 18px;
+  white-space: nowrap;
+  word-break: keep-all;
+  line-height: 1;
 }
 
 .type-switch .active {

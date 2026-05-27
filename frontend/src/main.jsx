@@ -156,6 +156,28 @@ function App() {
     });
   };
 
+  const editSubject = (subject) => {
+    const name = window.prompt("修改科目名称", subject.name);
+    if (!name?.trim() || name.trim() === subject.name) return;
+    withBusy(async () => {
+      await api(`/subjects/${subject.id}`, {
+        method: "PUT",
+        body: JSON.stringify({ name: name.trim() })
+      });
+      await loadSubjects(selectedWorkbookId, activeSectionId);
+      setNotice("科目已更新。");
+    });
+  };
+
+  const deleteSubject = (subject) => {
+    if (!window.confirm(`删除科目「${subject.name}」？这个科目下的习题册会一起隐藏。`)) return;
+    withBusy(async () => {
+      await api(`/subjects/${subject.id}`, { method: "DELETE" });
+      await loadSubjects(null, null);
+      setNotice("科目已删除。");
+    });
+  };
+
   const addWorkbook = (subjectId) => {
     const name = window.prompt("习题册名称");
     if (!name?.trim()) return;
@@ -168,6 +190,28 @@ function App() {
       setSelectedWorkbookId(workbook.id);
       await loadSubjects(workbook.id);
       setNotice("习题册已添加。");
+    });
+  };
+
+  const editWorkbook = (workbook) => {
+    const name = window.prompt("修改习题册名称", workbook.name);
+    if (!name?.trim() || name.trim() === workbook.name) return;
+    withBusy(async () => {
+      await api(`/workbooks/${workbook.id}`, {
+        method: "PUT",
+        body: JSON.stringify({ name: name.trim() })
+      });
+      await loadSubjects(selectedWorkbookId, activeSectionId);
+      setNotice("习题册已更新。");
+    });
+  };
+
+  const deleteWorkbook = (workbook) => {
+    if (!window.confirm(`删除习题册「${workbook.name}」？相关小节会一起隐藏。`)) return;
+    withBusy(async () => {
+      await api(`/workbooks/${workbook.id}`, { method: "DELETE" });
+      await loadSubjects(null, null);
+      setNotice("习题册已删除。");
     });
   };
 
@@ -327,7 +371,11 @@ function App() {
           subjects={subjects}
           selectedWorkbookId={selectedWorkbookId}
           onAddSubject={addSubject}
+          onEditSubject={editSubject}
+          onDeleteSubject={deleteSubject}
           onAddWorkbook={addWorkbook}
+          onEditWorkbook={editWorkbook}
+          onDeleteWorkbook={deleteWorkbook}
           onSelectWorkbook={selectWorkbook}
         />
 
@@ -477,7 +525,17 @@ function LoginScreen({ onUnlock }) {
   );
 }
 
-function Nav({ subjects, selectedWorkbookId, onAddSubject, onAddWorkbook, onSelectWorkbook }) {
+function Nav({
+  subjects,
+  selectedWorkbookId,
+  onAddSubject,
+  onEditSubject,
+  onDeleteSubject,
+  onAddWorkbook,
+  onEditWorkbook,
+  onDeleteWorkbook,
+  onSelectWorkbook
+}) {
   return (
     <section className="rail-section">
       <div className="rail-heading">
@@ -489,17 +547,48 @@ function Nav({ subjects, selectedWorkbookId, onAddSubject, onAddWorkbook, onSele
           <div className="subject" key={subject.id}>
             <div className="subject-title">
               <span>{subject.name}</span>
-              <button className="icon-button" onClick={() => onAddWorkbook(subject.id)}>+</button>
+              <div className="subject-actions">
+                <button className="mini-action" title="修改科目" onClick={() => onEditSubject(subject)}>改</button>
+                <button className="mini-action" title="删除科目" onClick={() => onDeleteSubject(subject)}>删</button>
+                <button className="icon-button" title="添加习题册" onClick={() => onAddWorkbook(subject.id)}>+</button>
+              </div>
             </div>
             {subject.workbooks.map((workbook) => (
-              <button
-                className={`book ${workbook.id === selectedWorkbookId ? "active" : ""}`}
+              <div
+                className={`book workbook-link ${workbook.id === selectedWorkbookId ? "active" : ""}`}
                 key={workbook.id}
                 onClick={() => onSelectWorkbook(subject.id, workbook.id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") onSelectWorkbook(subject.id, workbook.id);
+                }}
               >
-                <span>{workbook.name}</span>
-                <small>{workbook.sections} 小节</small>
-              </button>
+                <span className="book-name">{workbook.name}</span>
+                <div className="book-meta">
+                  <small>{workbook.sections} 小节</small>
+                  <button
+                    className="mini-action"
+                    title="修改习题册"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onEditWorkbook(workbook);
+                    }}
+                  >
+                    改
+                  </button>
+                  <button
+                    className="mini-action"
+                    title="删除习题册"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onDeleteWorkbook(workbook);
+                    }}
+                  >
+                    删
+                  </button>
+                </div>
+              </div>
             ))}
           </div>
         ))
