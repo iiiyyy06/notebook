@@ -54,12 +54,12 @@ function App() {
   const [selectedWorkbookId, setSelectedWorkbookId] = useState(null);
   const [workbookSnapshot, setWorkbookSnapshot] = useState(null);
   const [activeSectionId, setActiveSectionId] = useState(null);
-  const [chapter, setChapter] = useState("1.1.4");
-  const [startPage, setStartPage] = useState("P37");
-  const [choiceRange, setChoiceRange] = useState("1-14");
-  const [answerText, setAnswerText] = useState("1-5 CDADB 6-10 CBBCA 11-14 ADDA");
-  const [wrongMarks, setWrongMarks] = useState("3D, 8A, 12C");
-  const [writtenRange, setWrittenRange] = useState("1-3");
+  const [chapter, setChapter] = useState("");
+  const [startPage, setStartPage] = useState("");
+  const [choiceRange, setChoiceRange] = useState("");
+  const [answerText, setAnswerText] = useState("");
+  const [wrongMarks, setWrongMarks] = useState("");
+  const [writtenRange, setWrittenRange] = useState("");
   const [activeFilter, setActiveFilter] = useState(null);
   const [notice, setNotice] = useState("");
   const [isBusy, setIsBusy] = useState(false);
@@ -136,10 +136,16 @@ function App() {
     const lastSection = snapshot.sections.at(-1) ?? null;
     const nextSection = preferredSection ?? lastSection;
     setActiveSectionId(nextSection?.id ?? null);
-    if (nextSection) {
-      setChapter(nextSection.chapter_code);
-      setStartPage(nextSection.start_page);
-    }
+    if (!preferredSectionId) resetDraftFields();
+  };
+
+  const resetDraftFields = () => {
+    setChapter("");
+    setStartPage("");
+    setChoiceRange("");
+    setAnswerText("");
+    setWrongMarks("");
+    setWrittenRange("");
   };
 
   const addSubject = () => {
@@ -228,6 +234,10 @@ function App() {
     setActiveSectionId(section.id);
     setChapter(section.chapter_code);
     setStartPage(section.start_page);
+    setChoiceRange("");
+    setAnswerText("");
+    setWrongMarks("");
+    setWrittenRange("");
   };
 
   const toggleFilter = (filter) => {
@@ -536,6 +546,24 @@ function Nav({
   onDeleteWorkbook,
   onSelectWorkbook
 }) {
+  const [openMenuKey, setOpenMenuKey] = useState(null);
+
+  useEffect(() => {
+    const closeMenu = () => setOpenMenuKey(null);
+    window.addEventListener("click", closeMenu);
+    return () => window.removeEventListener("click", closeMenu);
+  }, []);
+
+  const toggleMenu = (event, key) => {
+    event.stopPropagation();
+    setOpenMenuKey((current) => (current === key ? null : key));
+  };
+
+  const runMenuAction = (action) => {
+    setOpenMenuKey(null);
+    action();
+  };
+
   return (
     <section className="rail-section">
       <div className="rail-heading">
@@ -547,46 +575,66 @@ function Nav({
           <div className="subject" key={subject.id}>
             <div className="subject-title">
               <span>{subject.name}</span>
-              <div className="subject-actions">
-                <button className="mini-action" title="修改科目" onClick={() => onEditSubject(subject)}>改</button>
-                <button className="mini-action" title="删除科目" onClick={() => onDeleteSubject(subject)}>删</button>
-                <button className="icon-button" title="添加习题册" onClick={() => onAddWorkbook(subject.id)}>+</button>
+              <div className="menu-wrap">
+                <button
+                  className="menu-trigger"
+                  title="科目操作"
+                  onClick={(event) => toggleMenu(event, `subject-${subject.id}`)}
+                >
+                  ⋯
+                </button>
+                {openMenuKey === `subject-${subject.id}` ? (
+                  <ActionMenu
+                    items={[
+                      { label: "添加习题册", onClick: () => runMenuAction(() => onAddWorkbook(subject.id)) },
+                      { label: "重命名科目", onClick: () => runMenuAction(() => onEditSubject(subject)) },
+                      { label: "删除科目", danger: true, onClick: () => runMenuAction(() => onDeleteSubject(subject)) }
+                    ]}
+                  />
+                ) : null}
               </div>
             </div>
             {subject.workbooks.map((workbook) => (
               <div
                 className={`book workbook-link ${workbook.id === selectedWorkbookId ? "active" : ""}`}
                 key={workbook.id}
-                onClick={() => onSelectWorkbook(subject.id, workbook.id)}
+                onClick={() => {
+                  setOpenMenuKey(null);
+                  onSelectWorkbook(subject.id, workbook.id);
+                }}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter") onSelectWorkbook(subject.id, workbook.id);
+                  if (event.key === "Enter") {
+                    setOpenMenuKey(null);
+                    onSelectWorkbook(subject.id, workbook.id);
+                  }
                 }}
               >
                 <span className="book-name">{workbook.name}</span>
                 <div className="book-meta">
                   <small>{workbook.sections} 小节</small>
-                  <button
-                    className="mini-action"
-                    title="修改习题册"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onEditWorkbook(workbook);
-                    }}
-                  >
-                    改
-                  </button>
-                  <button
-                    className="mini-action"
-                    title="删除习题册"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onDeleteWorkbook(workbook);
-                    }}
-                  >
-                    删
-                  </button>
+                  <div className="menu-wrap">
+                    <button
+                      className="menu-trigger"
+                      title="习题册操作"
+                      onClick={(event) => toggleMenu(event, `workbook-${workbook.id}`)}
+                    >
+                      ⋯
+                    </button>
+                    {openMenuKey === `workbook-${workbook.id}` ? (
+                      <ActionMenu
+                        items={[
+                          { label: "重命名习题册", onClick: () => runMenuAction(() => onEditWorkbook(workbook)) },
+                          {
+                            label: "删除习题册",
+                            danger: true,
+                            onClick: () => runMenuAction(() => onDeleteWorkbook(workbook))
+                          }
+                        ]}
+                      />
+                    ) : null}
+                  </div>
                 </div>
               </div>
             ))}
@@ -596,6 +644,18 @@ function Nav({
         <div className="empty-state">先点右上角 + 添加一个科目。</div>
       )}
     </section>
+  );
+}
+
+function ActionMenu({ items }) {
+  return (
+    <div className="action-menu" onClick={(event) => event.stopPropagation()}>
+      {items.map((item) => (
+        <button className={item.danger ? "danger" : ""} key={item.label} onClick={item.onClick}>
+          {item.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -637,11 +697,19 @@ function SectionInfo({ chapter, startPage, onChapterChange, onStartPageChange, o
       <div className="form-grid">
         <label>
           章节号
-          <input value={chapter} onChange={(event) => onChapterChange(event.target.value)} />
+          <input
+            value={chapter}
+            onChange={(event) => onChapterChange(event.target.value)}
+            placeholder="如 1.1.4"
+          />
         </label>
         <label>
           小节起始页码
-          <input value={startPage} onChange={(event) => onStartPageChange(event.target.value)} />
+          <input
+            value={startPage}
+            onChange={(event) => onStartPageChange(event.target.value)}
+            placeholder="如 P37"
+          />
         </label>
         <button className="secondary" onClick={onSave} disabled={disabled}>保存小节</button>
       </div>
@@ -676,22 +744,34 @@ function ChoiceEntry({
       <div className="entry-grid choice-grid">
         <label>
           题号范围
-          <input value={questionRange} onChange={(event) => onQuestionRangeChange(event.target.value)} />
+          <input
+            value={questionRange}
+            onChange={(event) => onQuestionRangeChange(event.target.value)}
+            placeholder="如 1-14"
+          />
         </label>
         <label>
           标准答案
-          <input value={answerText} onChange={(event) => onAnswerTextChange(event.target.value)} />
+          <input
+            value={answerText}
+            onChange={(event) => onAnswerTextChange(event.target.value)}
+            placeholder="如 1-5 CDADB 6-10 CBBCA"
+          />
         </label>
         <button className="secondary" onClick={onAdd} disabled={disabled}>写入选择题</button>
       </div>
       <div className="entry-grid">
         <label>
           错题速记
-          <input value={wrongMarks} onChange={(event) => onWrongMarksChange(event.target.value)} />
+          <input
+            value={wrongMarks}
+            onChange={(event) => onWrongMarksChange(event.target.value)}
+            placeholder="如 3D, 8A, 12C"
+          />
         </label>
         <label>
           备注
-          <input value="备注先跟随错题速记生成，后面再加逐题备注编辑。" readOnly />
+          <input placeholder="后续增加逐题备注编辑" readOnly />
         </label>
       </div>
       <QuestionTable questions={questions} type="choice" onChange={onChange} disabled={disabled} />
@@ -711,7 +791,11 @@ function WrittenEntry({ questions, questionRange, onQuestionRangeChange, onAdd, 
       <div className="entry-grid written-grid">
         <label>
           题号范围
-          <input value={questionRange} onChange={(event) => onQuestionRangeChange(event.target.value)} />
+          <input
+            value={questionRange}
+            onChange={(event) => onQuestionRangeChange(event.target.value)}
+            placeholder="如 1-3"
+          />
         </label>
         <button className="secondary" onClick={onAdd} disabled={disabled}>写入简答题</button>
       </div>
