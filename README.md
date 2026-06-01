@@ -48,7 +48,7 @@ study-record-app/
 第一次运行：
 
 ```bash
-cd /Users/tsuki/python_study/study-record-app/backend
+cd backend
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
@@ -57,7 +57,7 @@ python3 -m venv .venv
 以后已有 `.venv` 时：
 
 ```bash
-cd /Users/tsuki/python_study/study-record-app/backend
+cd backend
 .venv/bin/uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
@@ -74,7 +74,7 @@ curl http://127.0.0.1:8000/api/health
 第一次运行：
 
 ```bash
-cd /Users/tsuki/python_study/study-record-app/frontend
+cd frontend
 npm install
 npm run dev
 ```
@@ -82,7 +82,7 @@ npm run dev
 以后依赖已安装时：
 
 ```bash
-cd /Users/tsuki/python_study/study-record-app/frontend
+cd frontend
 npm run dev
 ```
 
@@ -99,14 +99,14 @@ http://127.0.0.1:5173
 后端测试：
 
 ```bash
-cd /Users/tsuki/python_study/study-record-app/backend
+cd backend
 .venv/bin/python run_tests.py
 ```
 
 前端构建：
 
 ```bash
-cd /Users/tsuki/python_study/study-record-app/frontend
+cd frontend
 npm run build
 ```
 
@@ -117,7 +117,7 @@ npm run build
 本地数据库文件在：
 
 ```text
-/Users/tsuki/python_study/study-record-app/backend/data/study.sqlite
+backend/data/study.sqlite
 ```
 
 注意：这个数据库文件不会被 Git 提交。Git 仓库只保存程序代码，不保存你的学习数据。
